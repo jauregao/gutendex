@@ -1,0 +1,73 @@
+# Render Blueprint: creates the API web service, its PostgreSQL database,
+# and a daily cron job that refreshes the Project Gutenberg catalog.
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: gutendex-db
+    plan: basic-256mb        # paid plan; Render's free Postgres expires after 30 days
+    databaseName: gutendex
+    databaseUser: gutendex
+
+services:
+  - type: web
+    name: gutendex
+    runtime: docker
+    plan: starter            # the free plan sleeps when idle and has little RAM
+    healthCheckPath: /books/
+    envVars: &commonEnv
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      # Replace with your Render hostname after the first deploy, e.g. gutendex.onrender.com
+      - key: ALLOWED_HOSTS
+        value: gutendex.onrender.com
+      - key: STATIC_ROOT
+        value: /app/staticfiles
+      - key: MEDIA_ROOT
+        value: /app/media
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: gutendex-db
+          property: database
+      - key: DATABASE_USER
+        fromDatabase:
+          name: gutendex-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: gutendex-db
+          property: password
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: gutendex-db
+          property: host
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: gutendex-db
+          property: port
+      # E-mail settings are read by gutendex/settings.py and must exist (values may be empty)
+      - key: ADMIN_EMAILS
+        value: ""
+      - key: ADMIN_NAMES
+        value: ""
+      - key: MANAGER_EMAILS
+        value: ""
+      - key: MANAGER_NAMES
+        value: ""
+      - key: EMAIL_HOST
+        value: localhost
+      - key: EMAIL_HOST_ADDRESS
+        value: ""
+      - key: EMAIL_HOST_PASSWORD
+        value: ""
+      - key: EMAIL_HOST_USER
+        value: ""
+
+  - type: cron
+    name: gutendex-updatecatalog
+    runtime: docker
+    plan: starter
+    schedule: "0 4 * * *"    # daily at 04:00 UTC; Gutenberg publishes nightly
+    dockerCommand: python manage.py updatecatalog
+    envVars: *commonEnv
