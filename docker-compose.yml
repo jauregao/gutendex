@@ -23,7 +23,6 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-gutendex-local}
       STATIC_ROOT: /app/staticfiles
       MEDIA_ROOT: /app/media
-      LOAD_CATALOG_IF_EMPTY: ${LOAD_CATALOG_IF_EMPTY:-false}
     ports:
       - "8000:8000"
     depends_on:
