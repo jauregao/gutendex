@@ -4,9 +4,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 # bzip2 is needed by updatecatalog to extract the Gutenberg RDF archive;
+# rsync is used by updatecatalog to replace the catalog files;
 # libpq is needed by psycopg2-binary at runtime.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends bzip2 libpq5 \
+    && apt-get install -y --no-install-recommends bzip2 rsync libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
