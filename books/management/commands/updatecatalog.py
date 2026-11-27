@@ -16,7 +16,11 @@ from books.models import *
 
 TEMP_PATH = settings.CATALOG_TEMP_DIR
 
-URL = 'https://gutenberg.org/cache/epub/feeds/rdf-files.tar.bz2'
+# CATALOG_URL lets you point at a Project Gutenberg mirror when gutenberg.org is down.
+URL = os.environ.get(
+    'CATALOG_URL',
+    'https://gutenberg.pglaf.org/cache/epub/feeds/rdf-files.tar.bz2',
+)
 DOWNLOAD_PATH = os.path.join(TEMP_PATH, 'catalog.tar.bz2')
 
 MOVE_SOURCE_PATH = os.path.join(TEMP_PATH, 'cache/epub')
