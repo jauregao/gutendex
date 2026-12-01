@@ -38,6 +38,12 @@ class BookHtmlTests(SimpleTestCase):
         resposta = self.client.get('/books/1342/html/')
         self.assertNotIn('X-Frame-Options', resposta)
 
+    def test_livro_publicado_redireciona_para_pages(self):
+        # 84 está na lista de ids publicados e não existe na pasta de teste
+        resposta = self.client.get('/books/84/html/')
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(resposta['Location'], 'https://jauregao.github.io/html-livros/84.html')
+
     def test_livro_sem_html_retorna_404(self):
         self.assertEqual(self.client.get('/books/999999/html/').status_code, 404)
 

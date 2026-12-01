@@ -1,8 +1,9 @@
+import functools
 import os
 
 from django.conf import settings
 from django.db.models import Q
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseRedirect
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_GET
 
@@ -12,14 +13,26 @@ from .models import *
 from .serializers import *
 
 
+@functools.lru_cache(maxsize=None)
+def _ids_publicados():
+    """ Ids dos livros cujo HTML está publicado em BOOKS_HTML_BASE_URL. """
+    caminho = os.path.join(os.path.dirname(__file__), 'html_ids.txt')
+    with open(caminho, encoding='utf-8') as arquivo:
+        return frozenset(linha.strip() for linha in arquivo if linha.strip())
+
+
 @xframe_options_exempt
 @require_GET
 def book_html(request, gutenberg_id):
-    """ Serve o HTML local do livro (versão em português ou inglês). """
+    """ Serve o HTML do livro: do disco local, se existir, ou redireciona para o GitHub Pages. """
     for idioma in ('en', 'pt'):
         caminho = os.path.join(settings.BOOKS_HTML_DIR, f'{idioma}_{gutenberg_id}.html')
         if os.path.isfile(caminho):
             return FileResponse(open(caminho, 'rb'), content_type='text/html; charset=utf-8')
+
+    id_normalizado = str(int(gutenberg_id))
+    if id_normalizado in _ids_publicados():
+        return HttpResponseRedirect(f'{settings.BOOKS_HTML_BASE_URL}{id_normalizado}.html')
     raise Http404('HTML do livro não encontrado')
 
 

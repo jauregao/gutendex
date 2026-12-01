@@ -187,6 +187,8 @@ CATALOG_TEMP_DIR = os.path.join(BASE_CATALOG_DIR, 'tmp')
 
 # Pasta com os HTML dos livros (en_<id>.html, pt_<id>.html), servida por /books/<id>/html/
 BOOKS_HTML_DIR = os.environ.get('BOOKS_HTML_DIR', os.path.join(BASE_DIR, 'html_books'))
+# Onde ficam publicados os HTML (GitHub Pages). Usado quando o livro não está no disco local.
+BOOKS_HTML_BASE_URL = os.environ.get('BOOKS_HTML_BASE_URL', 'https://jauregao.github.io/html-livros/')
 
 
 # Settings for Django REST Framework JSON API
