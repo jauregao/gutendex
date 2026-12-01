@@ -34,6 +34,10 @@ class BookHtmlTests(SimpleTestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(b''.join(resposta.streaming_content), b'<html>pt 100</html>')
 
+    def test_permite_iframe_de_outra_origem(self):
+        resposta = self.client.get('/books/1342/html/')
+        self.assertNotIn('X-Frame-Options', resposta)
+
     def test_livro_sem_html_retorna_404(self):
         self.assertEqual(self.client.get('/books/999999/html/').status_code, 404)
 
