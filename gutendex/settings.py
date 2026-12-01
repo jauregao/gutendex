@@ -185,6 +185,9 @@ CATALOG_INDEX_DIR = os.path.join(CATALOG_RDF_DIR, 'index.json')
 CATALOG_LOG_DIR = os.path.join(BASE_CATALOG_DIR, 'log')
 CATALOG_TEMP_DIR = os.path.join(BASE_CATALOG_DIR, 'tmp')
 
+# Pasta com os HTML dos livros (en_<id>.html, pt_<id>.html), servida por /books/<id>/html/
+BOOKS_HTML_DIR = os.environ.get('BOOKS_HTML_DIR', os.path.join(BASE_DIR, 'html_books'))
+
 
 # Settings for Django REST Framework JSON API
 REST_FRAMEWORK = {
