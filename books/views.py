@@ -1,9 +1,24 @@
+import os
+
+from django.conf import settings
 from django.db.models import Q
+from django.http import FileResponse, Http404
+from django.views.decorators.http import require_GET
 
 from rest_framework import exceptions as drf_exceptions, viewsets
 
 from .models import *
 from .serializers import *
+
+
+@require_GET
+def book_html(request, gutenberg_id):
+    """ Serve o HTML local do livro (versão em português ou inglês). """
+    for idioma in ('en', 'pt'):
+        caminho = os.path.join(settings.BOOKS_HTML_DIR, f'{idioma}_{gutenberg_id}.html')
+        if os.path.isfile(caminho):
+            return FileResponse(open(caminho, 'rb'), content_type='text/html; charset=utf-8')
+    raise Http404('HTML do livro não encontrado')
 
 
 class BookViewSet(viewsets.ModelViewSet):
