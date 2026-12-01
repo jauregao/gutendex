@@ -3,6 +3,7 @@ import os
 from django.conf import settings
 from django.db.models import Q
 from django.http import FileResponse, Http404
+from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_GET
 
 from rest_framework import exceptions as drf_exceptions, viewsets
@@ -11,6 +12,7 @@ from .models import *
 from .serializers import *
 
 
+@xframe_options_exempt
 @require_GET
 def book_html(request, gutenberg_id):
     """ Serve o HTML local do livro (versão em português ou inglês). """
